@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wichtige Frage! ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            transition: background 0.5s ease; /* Macht den Übergang zum Hintergrundbild geschmeidig */
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            z-index: 5;
+        }
+
+        h1 {
+            color: #ff477e;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .gif-container {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            height: 60px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        #yesBtn {
+            background-color: #ff477e;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 71, 126, 0.4);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            background-color: #ff2a65;
+        }
+
+        #noBtn {
+            background-color: #6c757d;
+            color: white;
+            position: absolute;
+            z-index: 10;
+            /* Das Geheimnis für das smoove Gleiten: */
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        top 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .success-message {
+            display: none;
+        }
+
+        .success-message h2 {
+            color: #ff477e;
+            font-size: 2.5rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="quizCard">
+        <div id="questionArea">
+            <div class="gif-container">🥺👉👈</div>
+            <h1>Wirst du mit mir auf ein Date gehen?</h1>
+            <p class="subtitle">Überlege es dir gut...</p>
+            
+            <div class="btn-container">
+                <button id="yesBtn" onclick="celebrate()">Ja!</button>
+                <button id="noBtn" tabindex="-1">Nein</button>
+            </div>
+        </div>
+
+        <div id="successArea" class="success-message">
+            <div class="gif-container">🥳🎉🥰</div>
+            <h2>Juhu! 🥰</h2>
+            <p class="subtitle">Ich wusste, dass du nicht widerstehen kannst! Ich freu mich drauf!</p>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const questionArea = document.getElementById('questionArea');
+        const successArea = document.getElementById('successArea');
+
+        // Initialisiere die Startposition des Buttons im Container,
+        // damit das fixe Positionieren beim ersten Hover nicht springt.
+        let isFirstHover = true;
+
+        function flee(mouseX, mouseY) {
+            if (isFirstHover) {
+                // Beim ersten Mal fixieren wir den Button auf seiner aktuellen Position
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                noBtn.style.margin = '0';
+                isFirstHover = false;
+            }
+
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            // Vektor von der Maus zum Button-Zentrum berechnen (Fluchtrichtung)
+            let dirX = btnCenterX - mouseX;
+            let dirY = btnCenterY - mouseY;
+
+            // Falls die Maus exakt drauf steht, einen zufälligen Vektor nehmen
+            if (dirX === 0 && dirY === 0) {
+                dirX = Math.random() - 0.5;
+                dirY = Math.random() - 0.5;
+            }
+
+            // Vektor normieren
+            const distance = Math.sqrt(dirX * dirX + dirY * dirY);
+            dirX /= distance;
+            dirY /= distance;
+
+            // Wie weit der Button pro "Flucht" weggleiten soll (ca. 150 bis 200 Pixel)
+            const fleeDistance = 180;
+            
+            let newLeft = btnRect.left + dirX * fleeDistance;
+            let newTop = btnRect.top + dirY * fleeDistance;
+
+            // Bildschirmränder beachten, damit er nicht komplett abhaut
+            const padding = 40;
+            if (newLeft < padding) newLeft = padding;
+            if (newLeft > window.innerWidth - btnRect.width - padding) {
+                newLeft = window.innerWidth - btnRect.width - padding;
+            }
+            if (newTop < padding) newTop = padding;
+            if (newTop > window.innerHeight - btnRect.height - padding) {
+                newTop = window.innerHeight - btnRect.height - padding;
+            }
+
+            // Neue Position mit smoover CSS-Transition setzen
+            noBtn.style.left = newLeft + 'px';
+            noBtn.style.top = newTop + 'px';
+        }
+
+        // Event-Listener für Desktop (mouseenter reagiert schneller als mousemove)
+        noBtn.addEventListener('mouseenter', function(e) {
+            flee(e.clientX, e.clientY);
+        });
+
+        // Event-Listener für Smartphones (Touch)
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            flee(touch.clientX, touch.clientY);
+        });
+
+
+        // Wenn der "Ja"-Button geklickt wird
+        function celebrate() {
+            questionArea.style.display = 'none';
+            successArea.style.display = 'block';
+
+            // Hier wird das neue Hintergrundbild gesetzt
+            document.body.style.background = "url('date_wallpaper.JPEG') no-repeat center center fixed";
+            document.body.style.backgroundSize = "cover";
+
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
